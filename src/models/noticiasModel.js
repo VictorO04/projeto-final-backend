@@ -14,7 +14,9 @@ export default class NoticiasModel {
         this.resumo = resumo;
         this.conteudoCompleto = conteudoCompleto;
         this.tipo = tipo;
-        this.dataPublicacao = new Date(`${dataPublicacao}T00:00:00.000Z`);
+        this.dataPublicacao = dataPublicacao !== undefined && dataPublicacao !== null
+            ? new Date(`${dataPublicacao}T00:00:00.000Z`)
+            : dataPublicacao;
         this.urlImagem = urlImagem;
         this.urlNoticia = urlNoticia;
     }
@@ -139,7 +141,7 @@ export default class NoticiasModel {
             }
         }
 
-        if (this.dataPublicacao !== undefined && this.dataPublicacao !== null) {
+        if (this.dataPublicacao !== undefined) {
             if (!(this.dataPublicacao instanceof Date) || isNaN(this.dataPublicacao.getTime())) {
                 throw new AppError("Data de publicação inválida", 400);
             }
