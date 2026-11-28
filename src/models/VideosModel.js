@@ -64,7 +64,7 @@ export default class VideosModel {
             data: {
                 titulo: this.titulo.trim(),
                 url: this.url.trim(),
-                banner: this.url?.trim() ?? null
+                banner: this.banner?.trim() ?? null
             }
         });
 

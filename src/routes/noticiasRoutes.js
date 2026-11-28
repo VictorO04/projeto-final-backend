@@ -1,14 +1,12 @@
-import express from 'express';
-import * as controller from '../controllers/noticiasController.js';
-import authMiddleware from "../middlewares/authMiddleware.js";
+import { Router } from "express";
+import {getAllNoticias, getNoticiaById, deleteNoticia, postNoticia, putNoticia } from "../controllers/noticiasController.js";
 
-const router = express.Router();
+const router = Router();
 
-router.post('/', controller.criar);
-router.get('/', controller.buscarTodos);
-router.get('/:id', controller.buscarPorId);
-
-router.put('/:id', authMiddleware ,controller.atualizar)
-router.delete('/:id', authMiddleware, controller.deletar)
+router.get("/", getAllNoticias);
+router.get("/:id", getNoticiaById);
+router.delete("/:id", deleteNoticia);
+router.post("/", postNoticia);
+router.put("/:id", putNoticia);
 
 export default router;
