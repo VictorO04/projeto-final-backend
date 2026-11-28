@@ -1,217 +1,53 @@
-import { prisma } from '../lib/prisma.js';
+import NoticiasModel from "../models/noticiasModel.js";
 
-export const criar = async (req, res) => {
-    try {
-        if (!req.body || Object.keys(req.body).length === 0) {
-            return res.status(400).json({
-                error: "Corpo da requisição vazio. Envie os dados!"
-            });
-        }
+export const getAllNoticias = async (req, res) => {
+    const noticias = await NoticiasModel.buscarTodos(req.query);
 
-        const {
-            titulo,
-            resumo,
-            conteudoCompleto,
-            tipo,
-            dataPublicacao,
-            urlImagem,
-            urlNoticia
-        } = req.body;
+    res.json({
+        total: noticias.length,
+        noticias
+    });
+}
 
-        if (!titulo || typeof titulo !== "string" || !titulo.trim()) {
-            return res.status(400).json({
-                error: 'O campo "titulo" é obrigatório!'
-            });
-        }
+export const getNoticiaById = async (req, res) => {
+    const id = Number(req.params.id);
+    const noticia = await NoticiasModel.buscarPorId(id);
 
-        if (titulo.length > 100) {
-            return res.status(400).json({
-                error: "O título deve ter no máximo 100 caracteres!"
-            });
-        }
+    res.json({
+        mensagem: `Notícia com o ID ${id} encontrada`,
+        noticia
+    });
+}
 
-        if (!resumo || typeof resumo !== "string") {
-            return res.status(400).json({
-                error: 'O campo "resumo" é obrigatório!'
-            });
-        }
+export const deleteNoticia = async (req, res) => {
+    const id = Number(req.params.id);
+    const noticia = await NoticiasModel.deletar(id)
 
-        if (!conteudoCompleto || typeof conteudoCompleto !== "string") {
-            return res.status(400).json({
-                error: 'O campo "conteudoCompleto" é obrigatório!'
-            });
-        }
+    res.json({
+        mensagem: "Notícia deletada com sucesso",
+        noticia
+    });
+}
 
-        if (!tipo || typeof tipo !== "string" || !tipo.trim()) {
-            return res.status(400).json({
-                error: 'O campo "tipo" é obrigatório!'
-            });
-        }
+export const postNoticia = async (req, res) => {
+    const noticia = new NoticiasModel(req.body);
+    const novaNoticia = await noticia.criar();
+    
+    res.status(201).json({
+        mensagem: "Notícia criado com sucesso",
+        noticia: novaNoticia
+    });
+}
 
-        if (!dataPublicacao || isNaN(Date.parse(dataPublicacao))) {
-            return res.status(400).json({
-                error: 'O campo "dataPublicacao" deve ser uma data válida!'
-            });
-        }
-
-        if (urlImagem != null && typeof urlImagem !== "string") {
-            return res.status(400).json({
-                error: 'O campo "urlImagem" deve ser um texto!'
-            });
-        }
-
-        if (!urlNoticia || typeof urlNoticia !== "string") {
-            return res.status(400).json({
-                error: 'O campo "urlNoticia" é obrigatório!'
-            });
-        }
-
-        const data = await prisma.noticia.create({
-            data: {
-                titulo: titulo.trim(),
-                resumo,
-                conteudoCompleto,
-                tipo: tipo.trim(),
-                dataPublicacao: new Date(dataPublicacao),
-                urlImagem: urlImagem || null,
-                urlNoticia
-            }
-        });
-
-        return res.status(201).json({
-            message: "Registro criado com sucesso!",
-            data
-        });
-
-    } catch (error) {
-        console.error("Erro ao criar:", error);
-
-        if (error.code === "P2002") {
-            return res.status(409).json({
-                error: "Esta URL de notícia já está cadastrada."
-            });
-        }
-
-        return res.status(500).json({
-            error: "Erro interno ao salvar o registro."
-        });
-    }
-};
-
-export const buscarTodos = async (req, res) => {
-    try {
-        const registros = await prisma.noticia.findMany();
-
-        if (!registros || registros.length === 0) {
-            return res.status(404).json({ message: 'Nenhum registro encontrado.' });
-        }
-
-        return res.status(200).json(registros);
-    } catch (error) {
-        console.error('Erro ao buscar:', error);
-        return res.status(500).json({ error: 'Erro ao buscar registros.' });
-    }
-};
-
-export const buscarPorId = async (req, res) => {
-    try {
-        const { id } = req.params;
-
-        if (isNaN(id)) {
-            return res.status(400).json({ error: 'O ID enviado não é um número válido.' });
-        }
-
-        const noticia = await prisma.noticia.findUnique({
-            where: { id: parseInt(id) }
-        });
-
-        if (!noticia) {
-            return res.status(404).json({ error: 'Registro não encontrado.' });
-        }
-
-        return res.status(200).json({ data: noticia });
-    } catch (error) {
-        console.error('Erro ao buscar:', error);
-        return res.status(500).json({ error: 'Erro ao buscar registro.' });
-    }
-};
-
-export const atualizar = async (req, res) => {
-    try {
-        const { id } = req.params;
-
-        if (isNaN(id)) {
-            return res.status(400).json({ error: 'ID inválido.' });
-        }
-
-        if (!req.body || Object.keys(req.body).length === 0) {
-            return res.status(400).json({ error: 'Corpo da requisição vazio. Envie os dados!' });
-        }
-
-        const noticiaExiste = await prisma.noticia.findUnique({
-            where: { id: parseInt(id) }
-        });
-
-        if (!noticiaExiste) {
-            return res.status(404).json({ error: 'Registro não encontrado para atualizar.' });
-        }
-
-        const dataAtualizada = await prisma.noticia.update({
-            where: { id: parseInt(id) },
-            data: {
-                ...(req.body.titulo && { titulo: req.body.titulo }),
-                ...(req.body.resumo && { resumo: req.body.resumo }),
-                ...(req.body.conteudoCompleto && { conteudoCompleto: req.body.conteudoCompleto }),
-                ...(req.body.tipo && { tipo: req.body.tipo }),
-                ...(req.body.dataPublicacao && { dataPublicacao: new Date(req.body.dataPublicacao) }),
-                ...(req.body.urlImagem !== undefined && { urlImagem: req.body.urlImagem }),
-                ...(req.body.urlNoticia && { urlNoticia: req.body.urlNoticia }),
-            }
-        });
-
-        return res.status(200).json({ 
-            message: `O registro "${dataAtualizada.titulo}" foi atualizado com sucesso!`, 
-            data: dataAtualizada 
-        });
-    } catch (error) {
-        console.error('Erro ao atualizar:', error);
-
-        if (error.code === "P2002") {
-            return res.status(409).json({
-                error: "Esta URL de notícia já está cadastrada."
-            });
-        }
-
-        return res.status(500).json({ error: 'Erro ao atualizar registro.' });
-    }
-};
-
-export const deletar = async (req, res) => {
-    try {
-        const { id } = req.params;
-
-        if (isNaN(id)) {
-            return res.status(400).json({ error: 'ID inválido.' });
-        }
-
-        const noticia = await prisma.noticia.findUnique({
-            where: { id: parseInt(id) }
-        });
-
-        if (!noticia) {
-            return res.status(404).json({ error: 'Registro não encontrado para deletar.' });
-        }
-
-        await prisma.noticia.delete({
-            where: { id: parseInt(id) }
-        });
-
-        return res.status(200).json({ 
-            message: `O registro "${noticia.titulo}" foi deletado com sucesso!`, 
-            deletado: noticia.titulo 
-        });
-    } catch (error) {
-        console.error('Erro ao deletar:', error);
-        return res.status(500).json({ error: 'Erro ao deletar registro.' });
-    }
-};
+    
+export const putNoticia = async (req, res) => {
+    const noticia = new NoticiasModel(req.body);
+    const id = Number(req.params.id);
+    const { noticiaAntiga, noticiaNova } = await noticia.atualizar(id);
+    
+    res.json({
+        mensagem: "Notícia atualizado com sucesso",
+        noticiaAntiga,
+        noticiaNova
+    })
+}
