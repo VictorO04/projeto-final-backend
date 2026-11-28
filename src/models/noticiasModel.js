@@ -139,7 +139,7 @@ export default class NoticiasModel {
             }
         }
 
-        if (this.dataPublicacao !== undefined) {
+        if (this.dataPublicacao !== undefined && this.dataPublicacao !== null) {
             if (!(this.dataPublicacao instanceof Date) || isNaN(this.dataPublicacao.getTime())) {
                 throw new AppError("Data de publicação inválida", 400);
             }
