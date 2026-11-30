@@ -41,7 +41,7 @@ export const login = async (req, res) => {
     try {
         const { email, senha } = req.body;
 
-        if (!email || !senha) {
+        if (!email) {
             return res.status(400).json({ error: 'E-mail e senha são obrigatórios.' });
         }
 
