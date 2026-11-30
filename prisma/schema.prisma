@@ -115,6 +115,7 @@ model Questao {
     alternativaD String  @db.Text
     alternativaE String? @db.Text
     correta      String
+    correcao     String  @db.Text
 
     criadoEm     DateTime @default(now())
     atualizadoEm DateTime @default(now()) @updatedAt

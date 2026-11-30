@@ -1,68 +1,53 @@
-import {
-  buscar,
-  buscarPorId,
-  criar,
-  atualizar,
-  deletar,
-  responderQuestao,
-  corrigirSimulado,
-} from "../models/questoesModel.js";
+import QuestoesModel from "../models/questoesModel.js";
 
-export const getQuestoes = async (req, res) => {
-  const questoes = await buscar(req.query);
+export const getAllQuestoes = async (req, res) => {
+    const questoes = await QuestoesModel.buscarTodos(req.query);
 
-  res.json({
-    total: questoes.length,
-    questoes,
-  });
-};
+    res.json({
+        total: questoes.length,
+        questoes
+    });
+}
 
 export const getQuestaoById = async (req, res) => {
-  const id = Number(req.params.id);
-  const questao = await buscarPorId(id);
+    const id = Number(req.params.id);
+    const questao = await QuestoesModel.buscaPorId(id);
 
-  res.json({
-    questao,
-  });
-};
-
-export const postQuestao = async (req, res) => {
-  const novaQuestao = await criar(req.body);
-
-  res.status(201).json({
-    message: "Questão criada com sucesso",
-    questao: novaQuestao,
-  });
-};
-
-export const putQuestao = async (req, res) => {
-  const id = Number(req.params.id);
-  const questao = await atualizar(id, req.body);
-
-  res.json({
-    message: "Questão atualizada com sucesso",
-    questao,
-  });
-};
+    res.json({
+        mensagem: `Questão com o ID ${id} encontrada`,
+        questao
+    });
+}
 
 export const deleteQuestao = async (req, res) => {
-  const id = Number(req.params.id);
-  await deletar(id);
+    const id = Number(req.params.id);
+    const questao = await QuestoesModel.deletar(id)
 
-  res.status(204).send();
-};
+    res.json({
+        mensagem: "Questão deletada com sucesso",
+        questao
+    });
+}
 
-export const postResponderQuestao = async (req, res) => {
-  const id = Number(req.params.id);
-  const { resposta } = req.body;
-  const resultado = await responderQuestao(id, resposta);
+export const postQuestao = async (req, res) => {
+    const questao = new QuestoesModel(req.body);
+    const novaQuestao = await questao.criar();
+    
+    res.status(201).json({
+        mensagem: "Questão criada com sucesso",
+        questao: novaQuestao
+    });
+}
 
-  res.json({ resultado });
-};
-
-export const postCorrigirSimulado = async (req, res) => {
-  const { respostas } = req.body;
-  const resultado = await corrigirSimulado(respostas);
-
-  res.json({ resultado });
-};
+    
+export const putQuestao = async (req, res) => {
+    const questao = new QuestoesModel(req.body);
+    const id = Number(req.params.id);
+    const { questaoAntiga, questaoNova } = await questao.atualizar(id);
+    
+    res.json({
+        mensagem: "Questão atualizada com sucesso",
+        questaoAntiga,
+        questaoNova
+    })
+}
