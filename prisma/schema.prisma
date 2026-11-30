@@ -92,11 +92,17 @@ model Video {
     @@map("videos")
 }
 
+enum Role {
+    USER
+    ADMIN
+}
+
 model Usuario {
     id    Int    @id @default(autoincrement())
     nome  String
     email String @unique
     senha String
+    role     Role    @default(USER)
 
     criadoEm     DateTime @default(now())
     atualizadoEm DateTime @default(now()) @updatedAt
