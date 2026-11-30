@@ -17,21 +17,20 @@ export const criar = async (req, res) => {
         } = req.body;
 
         if (!titulo || typeof titulo !== 'string' || !titulo.trim()) {
-            return res.status(400).json({ error: 'O campo "titulo" é obrigatório' });
-        }
-        if (titulo.length > 100) {
-            return res.status(400).json({ error: 'O titulo deve ter no máximo 100 caracteres (incluindo espaços)!'});
-        }
-        if (!resumo || typeof resumo !== 'string') {
             return res.status(400).json({ error: 'O campo "titulo" é obrigatório!' });
         }
-        if (!tipo || typeof tipo !== 'string') {
-            return res.status(400).json({ error: 'O campo "tipo" é obrigatório!'});
+        if (titulo.length > 100) {
+            return res.status(400).json({ error: 'O titulo deve ter no máximo 100 caracteres (incluindo espaços)!' });
+        }
+        if (!resumo || typeof resumo !== 'string' || !resumo.trim()) {
+            return res.status(400).json({ error: 'O campo "resumo" é obrigatório!' });
+        }
+        if (!tipo || typeof tipo !== 'string' || !tipo.trim()) {
+            return res.status(400).json({ error: 'O campo "tipo" é obrigatório!' });
         }
         if (dataPublicacao && isNaN(Date.parse(dataPublicacao))) {
             return res.status(400).json({ error: 'dataPublicacao deve ser uma data válida.' });
         }
-
         if (dataComposicao && isNaN(Date.parse(dataComposicao))) {
             return res.status(400).json({ error: 'dataComposicao deve ser uma data válida.' });
         }
@@ -39,7 +38,7 @@ export const criar = async (req, res) => {
             return res.status(400).json({ error: 'urlImagem deve ser um texto.' });
         }
         if (!filosofoId || typeof filosofoId !== 'number' || filosofoId <= 0) {
-            return res.status(400).json({ error: 'O campo "id" é obrigatório e deve ser um número positivo.' });
+            return res.status(400).json({ error: 'O campo "filosofoId" é obrigatório e deve ser um número positivo.' });
         }
 
         const obra = new obrasModel({
@@ -48,13 +47,13 @@ export const criar = async (req, res) => {
             tipo,
             dataPublicacao: dataPublicacao ? new Date(dataPublicacao) : null,
             dataComposicao: dataComposicao ? new Date(dataComposicao) : null,
-            urlImagem,
-            filosofoId: id
+            urlImagem: urlImagem ?? null,
+            filosofoId
         });
 
         const data = await obra.criar();
 
-        return res.status(201).json({ message: 'Registro criado com sucesso!', data});
+        return res.status(201).json({ message: 'Registro criado com sucesso!', data });
     } catch (error) {
         console.error('Error ao criar:', error);
         return res.status(500).json({ error: 'Erro interno ao salvar o registro.' });
@@ -128,11 +127,11 @@ export const atualizar = async (req, res) => {
         }
 
         if (req.body.dataPublicacao !== undefined) {
-            obra.dataPublicacao = new Date(req.body.dataPublicacao);
+            obra.dataPublicacao = req.body.dataPublicacao ? new Date(req.body.dataPublicacao) : null;
         }
 
         if (req.body.dataComposicao !== undefined) {
-            obra.dataComposicao = new Date(req.body.dataComposicao);
+            obra.dataComposicao = req.body.dataComposicao ? new Date(req.body.dataComposicao) : null;
         }
 
         if (req.body.urlImagem !== undefined) {
@@ -141,7 +140,7 @@ export const atualizar = async (req, res) => {
 
         const data = await obra.atualizar();
 
-        return res.status(200).json({ message: `O registro "${data.titulo}" foi atualizado com sucesso!`, data});
+        return res.status(200).json({ message: `O registro "${data.titulo}" foi atualizado com sucesso!`, data });
     } catch (error) {
         console.error('Erro ao atualizar:', error);
         return res.status(500).json({ error: 'Erro ao atualizar registro.' });
