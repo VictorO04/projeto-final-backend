@@ -12,6 +12,7 @@ import videosRoutes from "./routes/videosRoutes.js";
 import questoesRoutes from "./routes/questoesRoutes.js";
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json());
 
 const porta = process.env.PORT || 3001;
@@ -38,6 +39,10 @@ const limiterGeral = rateLimit({
 });
 
 app.use(limiterGeral);
+
+app.get("/", (req, res) => {
+    res.send("Servidor ligado");
+});
 
 app.use("/api/filosofos", filosofosRoutes);
 app.use("/api/obras", obrasRoutes);
