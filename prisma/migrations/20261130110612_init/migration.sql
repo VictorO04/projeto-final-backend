@@ -92,6 +92,7 @@ CREATE TABLE "questoes" (
     "alternativaD" TEXT NOT NULL,
     "alternativaE" TEXT,
     "correta" TEXT NOT NULL,
+    "correcao" TEXT NOT NULL,
     "criadoEm" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "atualizadoEm" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
