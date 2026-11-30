@@ -1,7 +1,7 @@
 import obrasRoutes from "./routes/obrasRoutes.js";
 import express from "express";
 import "dotenv/config";
-import cors from 'cors'
+import cors from 'cors';
 import rateLimit from "express-rate-limit";
 import erroMiddleware from "./middlewares/erroMiddleware.js";
 import filosofosRoutes from "./routes/filosofosRoutes.js";
@@ -15,11 +15,7 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(express.json());
 
-const porta = process.env.PORT || 3001;
-
-app.get("/", (req, res) => {
-    res.send("Servidor ligado");
-});
+const porta = process.env.PORT || 3000;
 
 app.use(cors({
     origin: [
