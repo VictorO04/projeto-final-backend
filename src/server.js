@@ -1,6 +1,8 @@
 import obrasRoutes from "./routes/obrasRoutes.js";
 import express from "express";
 import "dotenv/config";
+import cors from 'cors'
+import rateLimit from "express-rate-limit";
 import erroMiddleware from "./middlewares/erroMiddleware.js";
 import filosofosRoutes from "./routes/filosofosRoutes.js";
 import noticiasRoutes from "./routes/noticiasRoutes.js";
@@ -17,6 +19,25 @@ const porta = process.env.PORT || 3001;
 app.get("/", (req, res) => {
     res.send("Servidor ligado");
 });
+
+app.use(cors({
+    origin: [
+        "http://localhost:3000", 
+        "https://filodevs-backend.onrender.com" 
+    ],
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
+const limiterGeral = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: "Muitas requisições vindas deste IP. Tente novamente mais tarde." }
+});
+
+app.use(limiterGeral);
 
 app.use("/api/filosofos", filosofosRoutes);
 app.use("/api/obras", obrasRoutes);
