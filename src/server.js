@@ -11,6 +11,7 @@ import correntesRoutes from "./routes/correntesFilosoficasRoutes.js";
 import videosRoutes from "./routes/videosRoutes.js";
 import questoesRoutes from "./routes/questoesRoutes.js";
 import obrasRoutes from "./routes/obrasRoutes.js";
+import carreirasEstagiosRoutes from "./routes/carreirasEstagiosRoutes.js";
 import { responderErro, responderSucesso } from "./utils/apiResponse.js";
 
 const porta = process.env.PORT || 3000;
@@ -30,7 +31,7 @@ app.use(cors({
 
 const limiterGeral = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 100,
+    max: process.env.NODE_ENV === "test" ? 1000 : 100,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -53,6 +54,7 @@ app.use("/api/usuarios", usuariosRoutes);
 app.use("/api/correntes-filosoficas", correntesRoutes);
 app.use("/api/videos", videosRoutes);
 app.use("/api/questoes", questoesRoutes);
+app.use("/api/carreiras-estagios", carreirasEstagiosRoutes);
 
 app.use((req, res) => {
     responderErro(res, "Rota não encontrada.", 404);

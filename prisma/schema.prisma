@@ -102,6 +102,7 @@ model Usuario {
     nome  String
     email String @unique
     senha String
+    frase String? @db.Text
     role     Role    @default(USER)
 
     criadoEm     DateTime @default(now())
@@ -127,4 +128,20 @@ model Questao {
     atualizadoEm DateTime @default(now()) @updatedAt
 
     @@map("questoes")
+}
+
+model CarreiraEstagio {
+    id        Int      @id @default(autoincrement())
+    titulo    String
+    tipo      String
+    descricao String   @db.Text
+    curso     String?
+    empresa   String?
+    link      String?
+
+    criadoEm     DateTime @default(now())
+    atualizadoEm DateTime @default(now()) @updatedAt
+
+    @@index([tipo])
+    @@map("carreiras_estagios")
 }

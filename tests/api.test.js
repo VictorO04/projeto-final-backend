@@ -11,6 +11,7 @@ const contaTeste = {
     nome: "Usuário de teste",
     email: "teste@example.com",
     senha: bcrypt.hashSync(senhaLogin, 10),
+    frase: "Uma frase de teste",
     role: "USER"
 };
 
@@ -51,6 +52,14 @@ const prismaMock = {
     correnteFilosofica: criarDelegate({ nome: "Platonismo" }),
     video: criarDelegate({ titulo: "Vídeo de teste", url: "https://example.com/video" }),
     questao: criarDelegate({ enunciado: "Questão de teste" }),
+    carreiraEstagio: criarDelegate({
+        titulo: "Estágio em desenvolvimento",
+        tipo: "ESTAGIO",
+        descricao: "Oportunidade para estudantes.",
+        curso: "Desenvolvimento de Sistemas",
+        empresa: "SENAI Valinhos",
+        link: "https://example.com/estagio"
+    }),
     usuario: criarDelegate(contaTeste)
 };
 
@@ -130,6 +139,20 @@ const recursos = [
             correta: "A",
             correcao: "Correção"
         }
+    },
+    {
+        caminho: "/api/carreiras-estagios",
+        chave: "carreirasEstagios",
+        chaveItem: "item",
+        registro: {
+            titulo: "Estágio em desenvolvimento",
+            tipo: "ESTAGIO",
+            descricao: "Oportunidade para estudantes.",
+            curso: "Desenvolvimento de Sistemas",
+            empresa: "SENAI Valinhos",
+            link: "https://example.com/estagio"
+        },
+        filtro: { tipo: "ESTAGIO" }
     }
 ];
 
@@ -178,7 +201,7 @@ describe("API", () => {
             });
     });
 
-    describe.each(recursos)("$caminho", ({ caminho, chave, chaveItem, registro }) => {
+    describe.each(recursos)("$caminho", ({ caminho, chave, chaveItem, registro, filtro }) => {
         test("lista os registros", async () => {
             await request(app)
                 .get(caminho)
@@ -250,6 +273,64 @@ describe("API", () => {
                 .expect(({ body }) => expect(body.sucesso).toBe(true));
         });
 
+        if (filtro) {
+            test("filtra os registros pelos dois tipos aceitos", async () => {
+                for (const tipo of ["ESTAGIO", "CARREIRA"]) {
+                    prismaMock.carreiraEstagio.findMany.mockClear();
+
+                    await request(app)
+                        .get(`${caminho}?tipo=${tipo.toLowerCase()}`)
+                        .expect(200);
+
+                    expect(prismaMock.carreiraEstagio.findMany).toHaveBeenCalledWith(
+                        expect.objectContaining({ where: { tipo } })
+                    );
+                }
+            });
+
+            test("cria uma carreira e normaliza o tipo", async () => {
+                await request(app)
+                    .post(caminho)
+                    .set("Authorization", `Bearer ${tokenAdmin}`)
+                    .send({
+                        titulo: "Desenvolvedora de software",
+                        tipo: "carreira",
+                        descricao: "Atuação em desenvolvimento de sistemas."
+                    })
+                    .expect(201)
+                    .expect(({ body }) =>
+                        expect(body.dados.item.tipo).toBe("CARREIRA")
+                    );
+            });
+
+            test("recusa tipos diferentes de carreira e estágio", async () => {
+                await request(app)
+                    .post(caminho)
+                    .set("Authorization", `Bearer ${tokenAdmin}`)
+                    .send({ ...registro, tipo: "OUTRO" })
+                    .expect(400)
+                    .expect(({ body }) => {
+                        expect(body.sucesso).toBe(false);
+                        expect(body.dados).toBeNull();
+                    });
+            });
+
+            test("valida os campos obrigatórios e os opcionais", async () => {
+                for (const dados of [
+                    { ...registro, titulo: "" },
+                    { ...registro, descricao: "" },
+                    { ...registro, curso: 123 }
+                ]) {
+                    await request(app)
+                        .post(caminho)
+                        .set("Authorization", `Bearer ${tokenAdmin}`)
+                        .send(dados)
+                        .expect(400)
+                        .expect(({ body }) => expect(body.sucesso).toBe(false));
+                }
+            });
+        }
+
         if (chaveItem === "obra") {
             test("cria obra sem URL de imagem e envia o ID do filósofo ao banco", async () => {
                 const { urlImagem, ...obraSemImagem } = registro;
@@ -300,18 +381,51 @@ describe("API", () => {
                     expect(body.sucesso).toBe(true);
                     expect(body.dados).toEqual({ total: 0, itens: [] });
                 });
+            expect(prismaMock.usuario.findMany).toHaveBeenLastCalledWith(
+                expect.objectContaining({
+                    select: expect.objectContaining({ frase: true })
+                })
+            );
             await request(app)
                 .get("/api/usuarios/1")
                 .expect(200)
-                .expect(({ body }) => expect(body.dados.item.id).toBe(1));
+                .expect(({ body }) => {
+                    expect(body.dados.item.id).toBe(1);
+                    expect(body.dados.item.frase).toBe(contaTeste.frase);
+                });
         });
 
         test("cadastra usuário e autentica credenciais válidas", async () => {
             await request(app)
                 .post("/api/usuarios")
-                .send({ nome: "Novo usuário", email: "novo@example.com", senha: senhaLogin })
+                .send({
+                    nome: "Novo usuário",
+                    email: "novo@example.com",
+                    senha: senhaLogin,
+                    frase: "  Minha frase  "
+                })
                 .expect(201)
-                .expect(({ body }) => expect(body.dados.item.email).toBe("novo@example.com"));
+                .expect(({ body }) => {
+                    expect(body.dados.item.email).toBe("novo@example.com");
+                    expect(body.dados.item.frase).toBe("Minha frase");
+                });
+
+            await request(app)
+                .post("/api/usuarios")
+                .send({ nome: "Sem frase", email: "semfrase@example.com", senha: senhaLogin })
+                .expect(201)
+                .expect(({ body }) => expect(body.dados.item.frase).toBeNull());
+
+            await request(app)
+                .post("/api/usuarios")
+                .send({
+                    nome: "Frase inválida",
+                    email: "frase-invalida@example.com",
+                    senha: senhaLogin,
+                    frase: 123
+                })
+                .expect(400)
+                .expect(({ body }) => expect(body.sucesso).toBe(false));
 
             await request(app)
                 .post("/api/usuarios/login")
@@ -320,6 +434,7 @@ describe("API", () => {
                 .expect(({ body }) => {
                     expect(body.dados.token).toBeDefined();
                     expect(body.dados.usuario.email).toBe(contaTeste.email);
+                    expect(body.dados.usuario.frase).toBe(contaTeste.frase);
                 });
 
             await request(app)
@@ -348,15 +463,34 @@ describe("API", () => {
             await request(app)
                 .put("/api/usuarios/1")
                 .set("Authorization", `Bearer ${tokenAdmin}`)
-                .send({ nome: "Atualizado" })
+                .send({ nome: "Atualizado", frase: "Nova frase" })
                 .expect(200)
-                .expect(({ body }) => expect(body.sucesso).toBe(true));
+                .expect(({ body }) => {
+                    expect(body.sucesso).toBe(true);
+                    expect(body.dados.item.frase).toBe("Nova frase");
+                });
 
             await request(app)
                 .delete("/api/usuarios/1")
                 .set("Authorization", `Bearer ${tokenAdmin}`)
                 .expect(200)
                 .expect(({ body }) => expect(body.sucesso).toBe(true));
+        });
+
+        test("permite limpar a frase e rejeita valores que não sejam texto", async () => {
+            await request(app)
+                .put("/api/usuarios/1")
+                .set("Authorization", `Bearer ${tokenAdmin}`)
+                .send({ frase: null })
+                .expect(200)
+                .expect(({ body }) => expect(body.dados.item.frase).toBeNull());
+
+            await request(app)
+                .put("/api/usuarios/1")
+                .set("Authorization", `Bearer ${tokenAdmin}`)
+                .send({ frase: 123 })
+                .expect(400)
+                .expect(({ body }) => expect(body.sucesso).toBe(false));
         });
     });
 });

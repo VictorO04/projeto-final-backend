@@ -5,8 +5,7 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "prisma generate && nodemon src/server.js",
-    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand",
-    "postinstall": "prisma generate"
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand"
   },
   "keywords": [],
   "type": "module",

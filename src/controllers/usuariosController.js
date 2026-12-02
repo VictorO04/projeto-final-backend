@@ -6,10 +6,14 @@ import { responderErro, responderSucesso } from "../utils/apiResponse.js";
 
 export const cadastrar = async (req, res) => {
     try {
-        const { nome, email, senha } = req.body;
+        const { nome, email, senha, frase } = req.body;
 
         if (!nome || !email || !senha) {
             return responderErro(res, "Nome, e-mail e senha são obrigatórios.", 400);
+        }
+
+        if (frase !== undefined && frase !== null && typeof frase !== "string") {
+            return responderErro(res, "Frase precisa ser um texto.", 400);
         }
 
         const senhaHash = await bcrypt.hash(senha, 10);
@@ -19,11 +23,13 @@ export const cadastrar = async (req, res) => {
                 nome,
                 email,
                 senha: senhaHash,
+                frase: frase?.trim() || null,
             },
             select: {
                 id: true,
                 nome: true,
                 email: true,
+                frase: true,
                 criadoEm: true,
             }
         });
@@ -71,7 +77,8 @@ export const login = async (req, res) => {
             usuario: {
                 id: usuario.id,
                 nome: usuario.nome,
-                email: usuario.email
+                email: usuario.email,
+                frase: usuario.frase
             }
         });
     } catch (error) {
@@ -129,6 +136,11 @@ export const atualizar = async (req, res) => {
             return responderErro(res, "Corpo da requisição vazio. Envie os dados!", 400);
         }
 
+        if (req.body.frase !== undefined && req.body.frase !== null &&
+            typeof req.body.frase !== "string") {
+            return responderErro(res, "Frase precisa ser um texto.", 400);
+        }
+
         const usuarioExiste = await usuariosModel.buscarPorId(idNumerico);
 
         if (!usuarioExiste) {
@@ -139,7 +151,8 @@ export const atualizar = async (req, res) => {
             id: idNumerico,
             nome: req.body.nome ? req.body.nome.trim() : undefined,
             email: req.body.email ? req.body.email.trim().toLowerCase() : undefined,
-            senha: req.body.senha
+            senha: req.body.senha,
+            frase: req.body.frase
         });
 
         const dataAtualizada = await usuarioAtualizar.atualizar();
