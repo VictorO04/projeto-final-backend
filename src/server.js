@@ -31,7 +31,7 @@ app.use(cors({
 
 const limiterGeral = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: process.env.NODE_ENV === "test" ? 1000 : 100,
+    max: 100,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
