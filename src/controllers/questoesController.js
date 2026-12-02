@@ -1,11 +1,12 @@
 import QuestoesModel from "../models/questoesModel.js";
+import { responderSucesso } from "../utils/apiResponse.js";
 
 export const getAllQuestoes = async (req, res) => {
     const questoes = await QuestoesModel.buscarTodos(req.query);
 
-    res.json({
+    responderSucesso(res, "Questões listadas com sucesso.", {
         total: questoes.length,
-        questoes
+        itens: questoes
     });
 }
 
@@ -13,41 +14,28 @@ export const getQuestaoById = async (req, res) => {
     const id = Number(req.params.id);
     const questao = await QuestoesModel.buscaPorId(id);
 
-    res.json({
-        mensagem: `Questão com o ID ${id} encontrada`,
-        questao
-    });
+    responderSucesso(res, `Questão com o ID ${id} encontrada.`, { item: questao });
 }
 
 export const deleteQuestao = async (req, res) => {
     const id = Number(req.params.id);
     const questao = await QuestoesModel.deletar(id)
 
-    res.json({
-        mensagem: "Questão deletada com sucesso",
-        questao
-    });
+    responderSucesso(res, "Questão deletada com sucesso.", { item: questao });
 }
 
 export const postQuestao = async (req, res) => {
     const questao = new QuestoesModel(req.body);
     const novaQuestao = await questao.criar();
     
-    res.status(201).json({
-        mensagem: "Questão criada com sucesso",
-        questao: novaQuestao
-    });
+    responderSucesso(res, "Questão criada com sucesso.", { item: novaQuestao }, 201);
 }
 
     
 export const putQuestao = async (req, res) => {
     const questao = new QuestoesModel(req.body);
     const id = Number(req.params.id);
-    const { questaoAntiga, questaoNova } = await questao.atualizar(id);
+    const { questaoNova } = await questao.atualizar(id);
     
-    res.json({
-        mensagem: "Questão atualizada com sucesso",
-        questaoAntiga,
-        questaoNova
-    })
+    responderSucesso(res, "Questão atualizada com sucesso.", { item: questaoNova });
 }

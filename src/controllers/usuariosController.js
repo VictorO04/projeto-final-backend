@@ -2,13 +2,14 @@ import bcrypt from 'bcrypt';
 import { prisma } from '../lib/prisma.js';
 import usuariosModel from '../models/usuariosModel.js';
 import jwt from "jsonwebtoken";
+import { responderErro, responderSucesso } from "../utils/apiResponse.js";
 
 export const cadastrar = async (req, res) => {
     try {
         const { nome, email, senha } = req.body;
 
         if (!nome || !email || !senha) {
-            return res.status(400).json({ error: 'Nome, email e senha são obrigatórios.' });
+            return responderErro(res, "Nome, e-mail e senha são obrigatórios.", 400);
         }
 
         const senhaHash = await bcrypt.hash(senha, 10);
@@ -27,13 +28,13 @@ export const cadastrar = async (req, res) => {
             }
         });
 
-        return res.status(201).json({ message: 'Usuário criado com sucesso!', data: usuario });
+        return responderSucesso(res, "Usuário criado com sucesso.", { item: usuario }, 201);
     } catch (error) {
         if (error.code === 'P2002') {
-            return res.status(409).json({ error: 'Este e-mail já está cadastrado.' });
+            return responderErro(res, "Este e-mail já está cadastrado.", 409);
         }
         console.error('Erro ao cadastrar usuário:', error);
-        return res.status(500).json({ error: 'Erro interno ao cadastrar usuário.' });
+        return responderErro(res, "Erro interno ao cadastrar usuário.", 500);
     }
 };
 
@@ -41,8 +42,8 @@ export const login = async (req, res) => {
     try {
         const { email, senha } = req.body;
 
-        if (!email) {
-            return res.status(400).json({ error: 'E-mail e senha são obrigatórios.' });
+        if (!email || !senha) {
+            return responderErro(res, "E-mail e senha são obrigatórios.", 400);
         }
 
         const usuario = await prisma.usuario.findUnique({
@@ -50,13 +51,13 @@ export const login = async (req, res) => {
         });
 
         if (!usuario) {
-            return res.status(401).json({ error: 'E-mail ou senha inválidos.' });
+            return responderErro(res, "E-mail ou senha inválidos.", 401);
         }
 
         const senhaValida = await bcrypt.compare(senha, usuario.senha);
 
         if (!senhaValida) {
-            return res.status(401).json({ error: 'E-mail ou senha inválidos.' });
+            return responderErro(res, "E-mail ou senha inválidos.", 401);
         }
 
         const token = jwt.sign(
@@ -65,8 +66,7 @@ export const login = async (req, res) => {
             { expiresIn: '1d' }
         );
 
-        return res.status(200).json({
-            message: 'Login realizado com sucesso!',
+        return responderSucesso(res, "Login realizado com sucesso.", {
             token,
             usuario: {
                 id: usuario.id,
@@ -76,7 +76,7 @@ export const login = async (req, res) => {
         });
     } catch (error) {
         console.error('Erro no login:', error);
-        return res.status(500).json({ error: 'Erro interno ao realizar login.' });
+        return responderErro(res, "Erro interno ao realizar login.", 500);
     }
 };
 
@@ -84,18 +84,13 @@ export const buscarTodos = async (req, res) => {
     try {
         const registros = await usuariosModel.buscarTodos(req.query);
 
-        if (!registros || registros.length === 0) {
-            return res.status(404).json({
-                message: "Nenhum usuário encontrado."
-            });
-        }
-
-        return res.status(200).json(registros);
+        return responderSucesso(res, "Usuários listados com sucesso.", {
+            total: registros.length,
+            itens: registros
+        });
     } catch (error) {
         console.error("Erro ao buscar usuários:", error);
-        return res.status(500).json({
-            error: "Erro ao buscar usuários."
-        });
+        return responderErro(res, "Erro ao buscar usuários.", 500);
     }
 };
 
@@ -103,26 +98,21 @@ export const buscarPorId = async (req, res) => {
     try {
         const { id } = req.params;
 
-        if (isNaN(id)) {
-            return res.status(400).json({
-                error: "O ID enviado não é um número válido."
-            });
+        const idNumerico = Number(id);
+        if (!Number.isInteger(idNumerico) || idNumerico <= 0) {
+            return responderErro(res, "O ID enviado não é um inteiro válido.", 400);
         }
 
-        const usuario = await usuariosModel.buscarPorId(parseInt(id));
+        const usuario = await usuariosModel.buscarPorId(idNumerico);
 
         if (!usuario) {
-            return res.status(404).json({
-                error: "Usuário não encontrado."
-            });
+            return responderErro(res, "Usuário não encontrado.", 404);
         }
 
-        return res.status(200).json({ data: usuario });
+        return responderSucesso(res, "Usuário encontrado.", { item: usuario });
     } catch (error) {
         console.error("Erro ao buscar usuário:", error);
-        return res.status(500).json({
-            error: "Erro ao buscar usuário."
-        });
+        return responderErro(res, "Erro ao buscar usuário.", 500);
     }
 };
 
@@ -130,26 +120,23 @@ export const atualizar = async (req, res) => {
     try {
         const { id } = req.params;
 
-        if (isNaN(id)) {
-            return res.status(400).json({ error: "ID inválido." });
+        const idNumerico = Number(id);
+        if (!Number.isInteger(idNumerico) || idNumerico <= 0) {
+            return responderErro(res, "ID inválido.", 400);
         }
 
         if (!req.body || Object.keys(req.body).length === 0) {
-            return res.status(400).json({
-                error: "Corpo da requisição vazio. Envie os dados!"
-            });
+            return responderErro(res, "Corpo da requisição vazio. Envie os dados!", 400);
         }
 
-        const usuarioExiste = await usuariosModel.buscarPorId(parseInt(id));
+        const usuarioExiste = await usuariosModel.buscarPorId(idNumerico);
 
         if (!usuarioExiste) {
-            return res.status(404).json({
-                error: "Usuário não encontrado para atualizar."
-            });
+            return responderErro(res, "Usuário não encontrado para atualizar.", 404);
         }
 
         const usuarioAtualizar = new usuariosModel({
-            id: parseInt(id),
+            id: idNumerico,
             nome: req.body.nome ? req.body.nome.trim() : undefined,
             email: req.body.email ? req.body.email.trim().toLowerCase() : undefined,
             senha: req.body.senha
@@ -157,22 +144,19 @@ export const atualizar = async (req, res) => {
 
         const dataAtualizada = await usuarioAtualizar.atualizar();
 
-        return res.status(200).json({
-            message: `O usuário "${dataAtualizada.nome}" foi atualizado com sucesso!`,
-            data: dataAtualizada
-        });
+        return responderSucesso(
+            res,
+            `O usuário "${dataAtualizada.nome}" foi atualizado com sucesso.`,
+            { item: dataAtualizada }
+        );
     } catch (error) {
         console.error("Erro ao atualizar usuário:", error);
 
         if (error.code === "P2002") {
-            return res.status(409).json({
-                error: "Este e-mail já está cadastrado."
-            });
+            return responderErro(res, "Este e-mail já está cadastrado.", 409);
         }
 
-        return res.status(500).json({
-            error: "Erro ao atualizar usuário."
-        });
+        return responderErro(res, "Erro ao atualizar usuário.", 500);
     }
 };
 
@@ -180,28 +164,24 @@ export const deletar = async (req, res) => {
     try {
         const { id } = req.params;
 
-        if (isNaN(id)) {
-            return res.status(400).json({ error: "ID inválido." });
+        const idNumerico = Number(id);
+        if (!Number.isInteger(idNumerico) || idNumerico <= 0) {
+            return responderErro(res, "ID inválido.", 400);
         }
 
-        const usuario = await usuariosModel.buscarPorId(parseInt(id));
+        const usuario = await usuariosModel.buscarPorId(idNumerico);
 
         if (!usuario) {
-            return res.status(404).json({
-                error: "Usuário não encontrado para deletar."
-            });
+            return responderErro(res, "Usuário não encontrado para deletar.", 404);
         }
 
         await usuario.deletar();
 
-        return res.status(200).json({
-            message: `O usuário "${usuario.nome}" foi deletado com sucesso!`,
+        return responderSucesso(res, `O usuário "${usuario.nome}" foi deletado com sucesso.`, {
             deletado: usuario.nome
         });
     } catch (error) {
         console.error("Erro ao deletar usuário:", error);
-        return res.status(500).json({
-            error: "Erro ao deletar usuário."
-        });
+        return responderErro(res, "Erro ao deletar usuário.", 500);
     }
 };

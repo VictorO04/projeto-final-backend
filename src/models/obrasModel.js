@@ -121,7 +121,8 @@ export default class ObrasModel {
                 tipo: this.tipo.trim(),
                 dataPublicacao: this.dataPublicacao ?? null,
                 dataComposicao: this.dataComposicao ?? null,
-                urlImagem: this.urlImagem.trim() ?? null
+                urlImagem: this.urlImagem?.trim() ?? null,
+                filosofoId: this.filosofoId
             },
             include: {
                 filosofo: true
