@@ -1,11 +1,12 @@
 import CorrentesFilosoficasModel from "../models/CorrentesFilosoficasModel.js";
+import { responderSucesso } from "../utils/apiResponse.js";
 
 export const getAllCorrentes = async (req, res) => {
     const correntes = await CorrentesFilosoficasModel.buscarTodos(req.query);
 
-    res.json({
+    responderSucesso(res, "Correntes filosóficas listadas com sucesso.", {
         total: correntes.length,
-        correntes
+        itens: correntes
     });
 }
 
@@ -13,41 +14,28 @@ export const getCorrenteById = async (req, res) => {
     const id = Number(req.params.id);
     const corrente = await CorrentesFilosoficasModel.buscarPorId(id);
 
-    res.json({
-        mensagem: `Corrente filosófica com o ID ${id} encontrado`,
-        corrente
-    });
+    responderSucesso(res, `Corrente filosófica com o ID ${id} encontrada.`, { item: corrente });
 }
 
 export const deleteCorrente = async (req, res) => {
     const id = Number(req.params.id);
     const corrente = await CorrentesFilosoficasModel.deletar(id)
 
-    res.json({
-        mensagem: "Corrente filosófica deletada com sucesso",
-        corrente
-    });
+    responderSucesso(res, "Corrente filosófica deletada com sucesso.", { item: corrente });
 }
 
 export const postCorrente = async (req, res) => {
     const corrente = new CorrentesFilosoficasModel(req.body);
     const novacorrente = await corrente.criar();
     
-    res.status(201).json({
-        mensagem: "Corrente filosófica criada com sucesso",
-        corrente: novacorrente
-    });
+    responderSucesso(res, "Corrente filosófica criada com sucesso.", { item: novacorrente }, 201);
 }
 
     
 export const putCorrente = async (req, res) => {
     const corrente = new CorrentesFilosoficasModel(req.body);
     const id = Number(req.params.id);
-    const { correnteAntiga, correnteNova } = await corrente.atualizar(id);
+    const { correnteNova } = await corrente.atualizar(id);
     
-    res.json({
-        mensagem: "Corrente filosófica atualizado com sucesso",
-        correnteAntiga,
-        correnteNova
-    })
+    responderSucesso(res, "Corrente filosófica atualizada com sucesso.", { item: correnteNova });
 }

@@ -18,7 +18,7 @@ export default class QuestoesModel {
         this.alternativaC = alternativaC;
         this.alternativaD = alternativaD;
         this.alternativaE = alternativaE;
-        this.correta = correcao;
+        this.correta = correta;
         this.correcao = correcao;
     }
 
@@ -27,10 +27,8 @@ export default class QuestoesModel {
 
         if (filtros.banca) {
             where.banca = {
-                enunciado: {
-                    contains: filtros.banca,
-                    mode: "insensitive"
-                }
+                contains: String(filtros.banca),
+                mode: "insensitive"
             };
         }
 
@@ -69,8 +67,8 @@ export default class QuestoesModel {
         }
 
         if (this.banca !== undefined && this.banca !== null) {
-            if (!Number.isInteger(this.banca)) {
-                throw new AppError("Banca precisa ser um número", 400);
+            if (typeof this.banca !== "string" || !this.banca.trim()) {
+                throw new AppError("Banca precisa ser um texto e não pode ser vazia", 400);
             }
         }
 
@@ -136,8 +134,8 @@ export default class QuestoesModel {
         }
 
         if (this.banca !== undefined && this.banca !== null) {
-            if (!Number.isInteger(this.banca)) {
-                throw new AppError("Banca precisa ser um número", 400);
+            if (typeof this.banca !== "string" || !this.banca.trim()) {
+                throw new AppError("Banca precisa ser um texto e não pode ser vazia", 400);
             }
         }
 
@@ -194,7 +192,7 @@ export default class QuestoesModel {
             where: { id },
             data: {
                 enunciado: this.enunciado?.trim(),
-                banca: this.banca === null ? null : this.banca,
+                banca: this.banca === null ? null : this.banca?.trim(),
                 ano: this.ano === null ? null : this.ano,
                 alternativaA: this.alternativaA?.trim(),
                 alternativaB: this.alternativaB?.trim(),

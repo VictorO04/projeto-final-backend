@@ -1,11 +1,12 @@
 import NoticiasModel from "../models/noticiasModel.js";
+import { responderSucesso } from "../utils/apiResponse.js";
 
 export const getAllNoticias = async (req, res) => {
     const noticias = await NoticiasModel.buscarTodos(req.query);
 
-    res.json({
+    responderSucesso(res, "Notícias listadas com sucesso.", {
         total: noticias.length,
-        noticias
+        itens: noticias
     });
 }
 
@@ -13,41 +14,28 @@ export const getNoticiaById = async (req, res) => {
     const id = Number(req.params.id);
     const noticia = await NoticiasModel.buscarPorId(id);
 
-    res.json({
-        mensagem: `Notícia com o ID ${id} encontrada`,
-        noticia
-    });
+    responderSucesso(res, `Notícia com o ID ${id} encontrada.`, { item: noticia });
 }
 
 export const deleteNoticia = async (req, res) => {
     const id = Number(req.params.id);
     const noticia = await NoticiasModel.deletar(id)
 
-    res.json({
-        mensagem: "Notícia deletada com sucesso",
-        noticia
-    });
+    responderSucesso(res, "Notícia deletada com sucesso.", { item: noticia });
 }
 
 export const postNoticia = async (req, res) => {
     const noticia = new NoticiasModel(req.body);
     const novaNoticia = await noticia.criar();
     
-    res.status(201).json({
-        mensagem: "Notícia criado com sucesso",
-        noticia: novaNoticia
-    });
+    responderSucesso(res, "Notícia criada com sucesso.", { item: novaNoticia }, 201);
 }
 
     
 export const putNoticia = async (req, res) => {
     const noticia = new NoticiasModel(req.body);
     const id = Number(req.params.id);
-    const { noticiaAntiga, noticiaNova } = await noticia.atualizar(id);
+    const { noticiaNova } = await noticia.atualizar(id);
     
-    res.json({
-        mensagem: "Notícia atualizado com sucesso",
-        noticiaAntiga,
-        noticiaNova
-    })
+    responderSucesso(res, "Notícia atualizada com sucesso.", { item: noticiaNova });
 }

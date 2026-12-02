@@ -1,20 +1,17 @@
 import jwt from "jsonwebtoken";
+import { responderErro } from "../utils/apiResponse.js";
 
 export default function authMiddleware(req, res, next) {
     const authHeader = req.headers.authorization;
 
     if (!authHeader) {
-        return res.status(401).json({
-            error: "Acesso negado. Token não fornecido."
-        });
+        return responderErro(res, "Acesso negado. Token não fornecido.", 401);
     }
 
     const partes = authHeader.split(" ");
 
     if (partes.length !== 2 || partes[0] !== "Bearer") {
-        return res.status(401).json({
-            error: "Token mal formatado. Use o padrão: Bearer <token>"
-        });
+        return responderErro(res, "Token mal formatado. Use o padrão: Bearer <token>", 401);
     }
 
     const token = partes[1];
@@ -26,8 +23,6 @@ export default function authMiddleware(req, res, next) {
         
         return next();
     } catch (error) {
-        return res.status(401).json({
-            error: "Token inválido ou expirado. Faça login novamente."
-        });
+        return responderErro(res, "Token inválido ou expirado. Faça login novamente.", 401);
     }
 }

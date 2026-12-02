@@ -2,11 +2,12 @@ import bcrypt from "bcryptjs";
 import { prisma } from "../lib/prisma.js";
 
 export default class usuariosModel {
-    constructor({ id = null, nome, email, senha } = {}) {
+    constructor({ id = null, nome, email, senha, frase } = {}) {
         this.id = id ? Number(id) : null;
         this.nome = nome;
         this.email = email;
         this.senha = senha;
+        this.frase = frase;
     }
 
     async criar() {
@@ -17,11 +18,13 @@ export default class usuariosModel {
                 nome: this.nome,
                 email: this.email,
                 senha: senhaHash,
+                frase: this.frase?.trim() ?? null,
             },
             select: {
                 id: true,
                 nome: true,
                 email: true,
+                frase: true,
                 criadoEm: true,
                 atualizadoEm: true,
             },
@@ -52,6 +55,7 @@ export default class usuariosModel {
                 id: true,
                 nome: true,
                 email: true,
+                frase: true,
                 criadoEm: true,
                 atualizadoEm: true,
             },
@@ -68,6 +72,7 @@ export default class usuariosModel {
                 id: true,
                 nome: true,
                 email: true,
+                frase: true,
                 criadoEm: true,
                 atualizadoEm: true,
             },
@@ -95,6 +100,10 @@ export default class usuariosModel {
             dadosAtualizacao.senha = await bcrypt.hash(this.senha, 10);
         }
 
+        if (this.frase !== undefined) {
+            dadosAtualizacao.frase = this.frase === null ? null : this.frase.trim() || null;
+        }
+
         return prisma.usuario.update({
             where: { id: Number(this.id) },
             data: dadosAtualizacao,
@@ -102,6 +111,7 @@ export default class usuariosModel {
                 id: true,
                 nome: true,
                 email: true,
+                frase: true,
                 criadoEm: true,
                 atualizadoEm: true,
             },
@@ -115,6 +125,7 @@ export default class usuariosModel {
                 id: true,
                 nome: true,
                 email: true,
+                frase: true,
             },
         });
     }

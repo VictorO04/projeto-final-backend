@@ -5,11 +5,11 @@ import isAdmin from "../middlewares/isAdmin.js";
 
 const router = express.Router();
 
-router.get("/", obrasControllers.buscarTodos);
-router.get("/:id", obrasControllers.buscarPorId);
+router.get("/", obrasControllers.getAllObras);
+router.get("/:id", obrasControllers.getObraById);
 
-router.post("/", authMiddleware, isAdmin, obrasControllers.criar);
-router.put("/:id", authMiddleware, isAdmin, obrasControllers.atualizar);
-router.delete("/:id", authMiddleware, isAdmin, obrasControllers.deletar);
+router.post("/", authMiddleware, isAdmin, obrasControllers.postObra);
+router.put("/:id", authMiddleware, isAdmin, obrasControllers.putObra);
+router.delete("/:id", authMiddleware, isAdmin, obrasControllers.deleteObra);
 
 export default router;

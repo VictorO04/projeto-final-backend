@@ -1,11 +1,12 @@
 import VideosModel from "../models/VideosModel.js";
+import { responderSucesso } from "../utils/apiResponse.js";
 
 export const getAllVideos = async (req, res) => {
     const videos = await VideosModel.buscarTodos();
 
-    res.json({
+    responderSucesso(res, "Vídeos listados com sucesso.", {
         total: videos.length,
-        videos
+        itens: videos
     });
 }
 
@@ -13,40 +14,27 @@ export const getVideoById = async (req, res) => {
     const id = Number(req.params.id);
     const video = await VideosModel.buscaPorId(id);
 
-    res.json({
-        mensagem: `Vídeo com o ID ${id} encontrado`,
-        video
-    });
+    responderSucesso(res, `Vídeo com o ID ${id} encontrado.`, { item: video });
 }
 
 export const deleteVideo = async (req, res) => {
     const id = Number(req.params.id);
     const video = await VideosModel.deletar(id)
 
-    res.json({
-        mensagem: "Vídeo deletado com sucesso",
-        video
-    });
+    responderSucesso(res, "Vídeo deletado com sucesso.", { item: video });
 }
 
 export const postVideo = async (req, res) => {
     const video = new VideosModel(req.body);
     const novoVideo = await video.criar();
 
-    res.status(201).json({
-        mensagem: "Vídeo criado com sucesso",
-        video: novoVideo
-    });
+    responderSucesso(res, "Vídeo criado com sucesso.", { item: novoVideo }, 201);
 }
 
 export const putVideo = async (req, res) => {
     const video = new VideosModel(req.body);
     const id = Number(req.params.id);
-    const { videoAntigo, videoNovo } = await video.atualizar(id);
+    const { videoNovo } = await video.atualizar(id);
 
-    res.json({
-        mensagem: "Vídeo atualizado com sucesso",
-        videoAntigo,
-        videoNovo
-    })
+    responderSucesso(res, "Vídeo atualizado com sucesso.", { item: videoNovo });
 }
