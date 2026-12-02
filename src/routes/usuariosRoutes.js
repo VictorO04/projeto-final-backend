@@ -8,7 +8,7 @@ import {
     deletar
 } from "../controllers/usuariosController.js";
 import authMiddleware from "../middlewares/authMiddleware.js";
-import isAdmin from "../middlewares/isAdmin.js";
+import isOwnerOrAdmin from "../middlewares/isOwnerOrAdmin.js";
 
 const router = Router();
 
@@ -17,7 +17,7 @@ router.get("/:id", buscarPorId);
 router.post("/", cadastrar);
 router.post("/login", login);
 
-router.put("/:id", authMiddleware, isAdmin, atualizar);
-router.delete("/:id", authMiddleware, isAdmin, deletar);
+router.put("/:id", authMiddleware, isOwnerOrAdmin, atualizar);
+router.delete("/:id", authMiddleware, isOwnerOrAdmin, deletar);
 
 export default router;
