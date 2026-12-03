@@ -5,7 +5,9 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "prisma generate && nodemon src/server.js",
-    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand"
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand",
+    "test:cypress": "cypress run",
+    "test:cypress:open": "cypress open"
   },
   "keywords": [],
   "type": "module",
@@ -22,6 +24,7 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "cypress": "^15.21.2",
     "jest": "^30.5.2",
     "nodemon": "^3.1.14",
     "prisma": "^7.10.1",
