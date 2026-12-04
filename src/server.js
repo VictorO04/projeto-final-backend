@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import helmet from "helmet";
 import cors from "cors";
 import rateLimit from "express-rate-limit";
 import { pathToFileURL } from "node:url";
@@ -19,6 +20,7 @@ const porta = process.env.PORT || 3000;
 const app = express();
 app.set("trust proxy", 1);
 app.use(express.json());
+app.disable('x-powered-by')
 
 app.use(cors({
     origin: [
@@ -40,6 +42,13 @@ const limiterGeral = rateLimit({
         dados: null
     }
 });
+
+app.use(helmet());
+app.get('/', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
+app.listen(3000);
 
 app.use(limiterGeral);
 
