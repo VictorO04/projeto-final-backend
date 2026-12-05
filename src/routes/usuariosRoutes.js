@@ -8,7 +8,7 @@ import {
     deletar
 } from "../controllers/usuariosController.js";
 import authMiddleware from "../middlewares/authMiddleware.js";
-import isOwnerOrAdmin from "../middlewares/isAdmin.js";
+import isOwnerOrAdmin from "../middlewares/isOwnerOrAdmin.js";
 
 const router = Router();
 
