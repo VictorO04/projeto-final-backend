@@ -63,6 +63,12 @@ npm run dev
 
 O comando gera o cliente Prisma e inicia o servidor com recarga automática. A API ficará disponível em `http://localhost:3000` (ou na porta definida em `PORT`). Para confirmar que está no ar, acesse `http://localhost:3000/`; a resposta indica que o servidor está ligado.
 
+## Documentação interativa (Swagger)
+
+Com o servidor em execução, acesse `http://localhost:3000/api-docs/` para explorar e testar os endpoints da API. A especificação OpenAPI em JSON está disponível em `http://localhost:3000/api-docs.json`.
+
+Para testar operações protegidas, faça login em `POST /api/usuarios/login`, copie o token retornado e use **Authorize** na interface Swagger. Operações de conteúdo exigem um usuário `ADMIN`; cada usuário também pode atualizar ou excluir a própria conta.
+
 ## Rotas principais
 
 Todas as rotas abaixo usam o prefixo `/api`. Os recursos com `/:id` também oferecem operações de consulta por identificador.

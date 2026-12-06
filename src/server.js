@@ -13,7 +13,9 @@ import videosRoutes from "./routes/videosRoutes.js";
 import questoesRoutes from "./routes/questoesRoutes.js";
 import obrasRoutes from "./routes/obrasRoutes.js";
 import carreirasEstagiosRoutes from "./routes/carreirasEstagiosRoutes.js";
-import { responderErro, responderSucesso } from "./utils/apiResponse.js";
+import { responderErro } from "./utils/apiResponse.js";
+import swaggerUi from "swagger-ui-express";
+import openApiSpec from "./openapi.js";
 
 const porta = process.env.PORT || 3000;
 
@@ -44,17 +46,20 @@ const limiterGeral = rateLimit({
 });
 
 app.use(helmet());
-app.get('/', (req, res) => {
-  res.json({ status: 'ok' });
+app.get("/", (req, res) => {
+    res.json({ status: "ok" });
 });
-
-app.listen(3000);
-
 app.use(limiterGeral);
 
-app.get("/", (req, res) => {
-    responderSucesso(res, "Servidor ligado.");
+app.use("/api-docs", (req, res, next) => {
+    res.setHeader(
+        "Content-Security-Policy",
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"
+    );
+    next();
 });
+app.get("/api-docs.json", (req, res) => res.json(openApiSpec));
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openApiSpec, { explorer: true }));
 
 app.use("/api/filosofos", filosofosRoutes);
 app.use("/api/obras", obrasRoutes);
